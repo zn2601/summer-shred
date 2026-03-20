@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SUMMER SHRED — 6-Day Program</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#080808;--card:#111;--card2:#181818;--border:#252525;
+    --accent:#d4ff00;--red:#ff3b3b;--blue:#3baaff;--green:#3bff8a;
+    --purple:#c97bff;--orange:#ff8c3b;--pink:#ff3baa;
+    --white:#f0f0f0;--grey:#555;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--white);font-family:'Barlow Condensed',sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+
+  /* HEADER */
+  .header{background:linear-gradient(180deg,#0d0d0d,var(--bg));padding:28px 20px 20px;text-align:center;border-bottom:1px solid var(--border);position:relative}
+  .header::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 0%,rgba(212,255,0,.07),transparent 70%);pointer-events:none}
+  .eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-bottom:6px}
+  .header h1{font-family:'Bebas Neue',sans-serif;font-size:72px;line-height:.88;background:linear-gradient(135deg,#fff 40%,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .header-sub{font-size:14px;font-weight:600;letter-spacing:3px;color:#444;text-transform:uppercase;margin-top:8px}
+  .pills{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:14px}
+  .pill{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:100px;padding:4px 12px;font-size:11px;font-family:'DM Mono',monospace;color:#555}
+  .pill.hot{border-color:var(--accent);color:var(--accent)}
+
+  /* TABS */
+  .tabs{display:flex;overflow-x:auto;scrollbar-width:none;background:#0a0a0a;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;padding:0 4px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex-shrink:0;padding:13px 14px 10px;border:none;background:none;cursor:pointer;font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:#444;border-bottom:3px solid transparent;transition:all .2s;position:relative;top:1px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+  .tab-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+  /* PANELS */
+  .panel{display:none;padding:16px 14px 80px;max-width:640px;margin:0 auto}
+  .panel.active{display:block}
+  .day-hdr{display:flex;align-items:center;gap:14px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+  .day-num{font-family:'Bebas Neue',sans-serif;font-size:56px;line-height:1}
+  .day-title{font-family:'Bebas Neue',sans-serif;font-size:28px;line-height:1;letter-spacing:1px}
+  .day-tag{display:inline-block;margin-top:5px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;padding:2px 8px;border-radius:4px;text-transform:uppercase}
+  .tip-bar{background:rgba(212,255,0,.04);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:9px 12px;font-size:13px;color:#888;margin-bottom:16px;line-height:1.5}
+  .tip-bar strong{color:var(--accent)}
+
+  /* EXERCISE CARDS */
+  .ex-list{display:flex;flex-direction:column;gap:10px}
+  .ex-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:border-color .2s;cursor:pointer}
+  .ex-card.open{border-color:#3a3a3a}
+
+  /* COLLAPSED: thumbnail row */
+  .ex-top{display:grid;grid-template-columns:80px 1fr auto 24px;align-items:center;gap:10px;padding:10px 14px 10px 10px}
+
+  /* THUMBNAIL: animated SVG */
+  .thumb-wrap{
+    width:72px;height:72px;border-radius:10px;
+    background:#0d0d0d;border:1px solid var(--border);
+    overflow:hidden;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .thumb-wrap svg{width:72px;height:72px}
+
+  .ex-name-txt{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.5px;line-height:1.15}
+  .ex-right{display:flex;flex-direction:column;gap:3px;align-items:flex-end}
+  .badge{font-family:'DM Mono',monospace;font-size:10px;padding:2px 8px;border-radius:4px;background:rgba(255,255,255,.05);color:#555;white-space:nowrap}
+  .badge.main{color:var(--accent);background:rgba(212,255,0,.07)}
+  .chevron{width:16px;height:16px;border-right:2px solid #444;border-bottom:2px solid #444;transform:rotate(45deg);transition:transform .2s;flex-shrink:0;position:relative;top:-2px}
+  .ex-card.open .chevron{transform:rotate(-135deg);top:3px}
+
+  /* EXPANDED body */
+  .ex-body{display:none;padding:0 14px 14px;border-top:1px solid var(--border)}
+  .ex-card.open .ex-body{display:block}
+
+  /* REAL VIDEO */
+  .vid-wrap{width:100%;border-radius:10px;overflow:hidden;background:#0d0d0d;margin:12px 0 6px;position:relative;min-height:200px;display:flex;align-items:center;justify-content:center}
+  .vid-wrap video{width:100%;height:auto;display:block;border-radius:10px;max-height:300px;object-fit:cover;background:#0d0d0d}
+  .vid-fallback{width:100%;min-height:200px;border-radius:10px;background:#0d0d0d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:1px solid var(--border)}
+  .vid-fallback .fi{font-size:36px}
+  .vid-fallback .fn{font-family:'Bebas Neue',sans-serif;font-size:16px;color:#555;letter-spacing:1px}
+  .vid-fallback a{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--accent);text-decoration:none;border:1px solid var(--accent);border-radius:6px;padding:6px 14px}
+  .vid-src{font-family:'DM Mono',monospace;font-size:9px;color:#2a2a2a;text-align:right;letter-spacing:1px;margin-bottom:4px}
+
+  .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}
+  .stat-box{background:var(--card2);border-radius:8px;padding:9px 8px;text-align:center}
+  .stat-label{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:2px;color:#444;text-transform:uppercase;margin-bottom:3px}
+  .stat-val{font-family:'Bebas Neue',sans-serif;font-size:22px;line-height:1}
+  .form-tip{margin-top:10px;font-size:13px;color:#777;line-height:1.55;padding:9px 12px;background:rgba(255,255,255,.02);border-radius:8px}
+  .form-tip b{color:var(--accent)}
+
+  /* REST DAY */
+  .rest-body{padding:40px 20px 60px;text-align:center}
+  .rest-emoji{font-size:56px;margin-bottom:14px}
+  .rest-body h2{font-family:'Bebas Neue',sans-serif;font-size:42px;color:#333}
+  .rest-body p{color:#444;font-size:15px;margin-top:8px;max-width:320px;margin-inline:auto;line-height:1.6}
+  .rest-cards{display:flex;flex-direction:column;gap:10px;margin-top:24px;text-align:left;max-width:360px;margin-inline:auto}
+  .rest-item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px 16px;display:flex;gap:12px;align-items:center}
+  .rest-icon{font-size:22px;flex-shrink:0}
+  .rest-item h4{font-family:'Bebas Neue',sans-serif;font-size:18px;line-height:1}
+  .rest-item p{font-size:12px;color:#444;margin-top:2px}
+
+  /* SVG ANIMATIONS */
+  @keyframes benchPress{0%,100%{transform:translateY(0)}50%{transform:translateY(-24px)}}
+  @keyframes pullup{0%,100%{transform:translateY(14px)}50%{transform:translateY(-8px)}}
+  @keyframes squat{0%,100%{transform:translateY(0)}50%{transform:translateY(16px)}}
+  @keyframes curl{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-55deg)}}
+  @keyframes lateralRaise{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-55deg)}}
+  @keyframes lateralRaiseR{0%,100%{transform:rotate(0deg)}50%{transform:rotate(55deg)}}
+  @keyframes pushdown{0%,100%{transform:rotate(0deg)}50%{transform:rotate(42deg)}}
+  @keyframes pushdownL{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-42deg)}}
+  @keyframes row{0%,100%{transform:translateX(0)}50%{transform:translateX(-16px)}}
+  @keyframes shoulderPress{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+  @keyframes dip{0%,100%{transform:translateY(0)}50%{transform:translateY(16px)}}
+  @keyframes fly{0%,100%{transform:rotate(38deg)}50%{transform:rotate(0deg)}}
+  @keyframes flyR{0%,100%{transform:rotate(-38deg)}50%{transform:rotate(0deg)}}
+  @keyframes rdl{0%,100%{transform:rotate(-32deg)}50%{transform:rotate(0deg)}}
+  @keyframes lunge{0%,100%{transform:translateY(0)}50%{transform:translateY(12px)}}
+  @keyframes legcurl{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-48deg)}}
+  @keyframes calf{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  @keyframes skullcrush{0%,100%{transform:rotate(0deg)}50%{transform:rotate(35deg)}}
+  @keyframes overhead{0%,100%{transform:rotate(0deg)}50%{transform:rotate(38deg)}}
+  @keyframes inclinecurl{0%,100%{transform:rotate(12deg)}50%{transform:rotate(-38deg)}}
+  @keyframes facepull{0%,100%{transform:translateX(0)}50%{transform:translateX(-20px)}}
+
+  /* ── MEAL PLAN STYLES ─────────────────────────────────────────────── */
+  .meal-section{margin-bottom:10px}
+  .meal-section-title{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:3px;color:#333;text-transform:uppercase;padding:14px 0 6px;border-top:1px solid #181818;margin-top:6px}
+  .meal-section-title:first-child{border-top:none;margin-top:0}
+
+  .meal-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:10px;cursor:pointer;transition:border-color .2s}
+  .meal-card.open{border-color:#3a3a3a}
+
+  .meal-top{display:flex;align-items:center;gap:12px;padding:13px 14px}
+  .meal-time-badge{background:#111;border:1px solid var(--border);border-radius:8px;padding:6px 10px;flex-shrink:0;text-align:center;min-width:56px}
+  .meal-time-badge .mtime{font-family:'Bebas Neue',sans-serif;font-size:18px;line-height:1;color:var(--accent)}
+  .meal-time-badge .mampm{font-family:'DM Mono',monospace;font-size:8px;color:#444;letter-spacing:1px}
+  .meal-icon-big{font-size:28px;flex-shrink:0}
+  .meal-name{font-family:'Bebas Neue',sans-serif;font-size:21px;line-height:1.1;flex:1}
+  .meal-kcal{font-family:'DM Mono',monospace;font-size:10px;color:#555;margin-top:2px}
+
+  .meal-body{display:none;padding:0 14px 14px;border-top:1px solid var(--border)}
+  .meal-card.open .meal-body{display:block}
+
+  .meal-items{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+  .meal-item{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--card2);border-radius:8px}
+  .meal-item-icon{font-size:18px;flex-shrink:0}
+  .meal-item-name{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:600;flex:1;color:#ccc}
+  .meal-item-qty{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);flex-shrink:0}
+
+  .meal-macros{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+  .macro-box{background:#0d0d0d;border-radius:8px;padding:9px 6px;text-align:center;border:1px solid var(--border)}
+  .macro-label{font-family:'DM Mono',monospace;font-size:8px;letter-spacing:2px;color:#444;text-transform:uppercase;margin-bottom:3px}
+  .macro-val{font-family:'Bebas Neue',sans-serif;font-size:22px;line-height:1}
+
+  .meal-note{margin-top:10px;font-size:12px;color:#666;line-height:1.5;padding:8px 10px;background:rgba(212,255,0,.03);border-radius:6px;border-left:2px solid rgba(212,255,0,.3)}
+
+  /* WEEK PHASE CARDS */
+  .phase-cards{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+  .phase-card{border-radius:12px;padding:14px 16px;border:1px solid transparent}
+  .phase-card.green{background:rgba(59,255,138,.05);border-color:rgba(59,255,138,.2)}
+  .phase-card.yellow{background:rgba(255,200,59,.05);border-color:rgba(255,200,59,.2)}
+  .phase-card.red{background:rgba(255,59,59,.05);border-color:rgba(255,59,59,.2)}
+  .phase-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .phase-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+  .phase-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px}
+  .phase-days{font-family:'DM Mono',monospace;font-size:10px;color:#555;margin-left:auto}
+  .phase-items{display:flex;flex-direction:column;gap:4px}
+  .phase-item{font-size:13px;color:#888;display:flex;align-items:flex-start;gap:8px}
+  .phase-item::before{content:'→';color:#444;flex-shrink:0;font-size:11px;margin-top:1px}
+
+  /* RULES STRIP */
+  .rules-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}
+  .rule-box{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 13px;display:flex;align-items:center;gap:10px}
+  .rule-emoji{font-size:20px;flex-shrink:0}
+  .rule-text{font-size:13px;color:#666;line-height:1.3}
+  .rule-text b{color:#aaa;display:block;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.5px}
+
+  /* SUNDAY CHECK */
+  .sunday-checks{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .check-row{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--card2);border-radius:8px}
+  .check-indicator{font-size:16px;flex-shrink:0;margin-top:1px}
+  .check-text{font-size:13px;color:#888;line-height:1.4}
+  .check-text b{color:var(--white)}
+
+  .meal-panel-hdr{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+  .meal-panel-title{font-family:'Bebas Neue',sans-serif;font-size:38px;line-height:1;background:linear-gradient(135deg,#fff 30%,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .meal-panel-sub{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;color:#444;margin-top:4px}
+  .timing-row{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+  .timing-chip{background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;text-align:center;flex:1;min-width:80px}
+  .timing-chip .ttime{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--accent);line-height:1}
+  .timing-chip .tlabel{font-family:'DM Mono',monospace;font-size:8px;color:#444;letter-spacing:1px;margin-top:2px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="eyebrow">6-Day Training Program</div>
+  <h1>SUMMER<br>SHRED</h1>
+  <div class="header-sub">Recomp · Muscle · Definition</div>
+  <div class="pills">
+    <span class="pill hot">⚡ 6 Training Days</span>
+    <span class="pill">🎥 Real Videos + Animations</span>
+    <span class="pill">🍗 Meal Plan Included</span>
+    <span class="pill">💪 Recomp Protocol</span>
+  </div>
+</div>
+
+<div class="tabs" id="tabbar">
+  <button class="tab active" onclick="switchDay(0)"><span class="tab-dot" style="background:var(--red)"></span>MON</button>
+  <button class="tab" onclick="switchDay(1)"><span class="tab-dot" style="background:var(--blue)"></span>TUE</button>
+  <button class="tab" onclick="switchDay(2)"><span class="tab-dot" style="background:var(--green)"></span>WED</button>
+  <button class="tab" onclick="switchDay(3)"><span class="tab-dot" style="background:var(--purple)"></span>THU</button>
+  <button class="tab" onclick="switchDay(4)"><span class="tab-dot" style="background:var(--orange)"></span>FRI</button>
+  <button class="tab" onclick="switchDay(5)"><span class="tab-dot" style="background:var(--pink)"></span>SAT</button>
+  <button class="tab" onclick="switchDay(6)"><span class="tab-dot" style="background:#333"></span>SUN</button>
+  <button class="tab" onclick="switchDay(7)"><span class="tab-dot" style="background:var(--accent)"></span>MEAL</button>
+</div>
+
+<script>
+const MW = 'https://media.musclewiki.com/media/videos/videos/';
+const S = '#e0b080'; // skin
+const W = '#cccccc'; // body/limbs
+const B = '#aaaaaa'; // bar
+
+// ─── SVG THUMBNAIL GENERATORS ────────────────────────────────────────────────
+function h(cx,cy,r=9){return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${S}" stroke="#333" stroke-width="1"/>`}
+function ln(x1,y1,x2,y2,c=W,w=4){return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`}
+function bar(x,y,l=44){return `<rect x="${x-l/2-6}" y="${y-5}" width="6" height="10" rx="1" fill="#555"/><rect x="${x+l/2}" y="${y-5}" width="6" height="10" rx="1" fill="#555"/>${ln(x-l/2,y,x+l/2,y,B,4)}`}
+function floor(y=68){return `<line x1="4" y1="${y}" x2="68" y2="${y}" stroke="#333" stroke-width="2"/>`}
+
+const THUMBS = {
+  bench: `<svg viewBox="0 0 72 72"><defs><style>.ba{animation:benchPress 1.4s ease-in-out infinite;transform-origin:36px 46px}</style></defs>
+    <rect x="14" y="50" width="44" height="7" rx="3" fill="#333"/>
+    <rect x="16" y="57" width="5" height="12" rx="2" fill="#2a2a2a"/><rect x="51" y="57" width="5" height="12" rx="2" fill="#2a2a2a"/>
+    <g class="ba">${bar(36,28,44)}${h(36,38)}${ln(36,44,36,58,W,5)}${ln(36,44,24,28,W,3)}${ln(36,44,48,28,W,3)}${ln(36,58,28,68,W,4)}${ln(36,58,44,68,W,4)}</g></svg>`,
+
+  inclinePress: `<svg viewBox="0 0 72 72"><defs><style>.ip{animation:benchPress 1.4s ease-in-out infinite;transform-origin:38px 44px}</style></defs>
+    <rect x="10" y="56" width="52" height="7" rx="3" fill="#333" transform="rotate(-18 36 60)"/>
+    <rect x="10" y="62" width="5" height="14" rx="2" fill="#2a2a2a"/><rect x="60" y="48" width="5" height="26" rx="2" fill="#2a2a2a"/>
+    <g class="ip">${bar(36,26,42)}${h(32,36,8)}${ln(34,43,50,52)}${ln(34,36,24,28,W,3)}${ln(34,36,44,28,W,3)}</g></svg>`,
+
+  cableFly: `<svg viewBox="0 0 72 72"><defs><style>.fl{animation:fly 1.5s ease-in-out infinite;transform-origin:26px 36px}.fr{animation:flyR 1.5s ease-in-out infinite;transform-origin:46px 36px}</style></defs>
+    ${floor()}<circle cx="6" cy="18" r="4" fill="#555"/><circle cx="66" cy="18" r="4" fill="#555"/>
+    ${h(36,22)}${ln(36,30,36,50,W,5)}${ln(36,50,28,64,W,4)}${ln(36,50,44,64,W,4)}
+    <g class="fl">${ln(26,36,8,24,W,3)}<line x1="8" y1="24" x2="6" y2="18" stroke="#888" stroke-width="2"/></g>
+    <g class="fr">${ln(46,36,64,24,W,3)}<line x1="64" y1="24" x2="66" y2="18" stroke="#888" stroke-width="2"/></g></svg>`,
+
+  dip: `<svg viewBox="0 0 72 72"><defs><style>.dp{animation:dip 1.5s ease-in-out infinite;transform-origin:36px 32px}</style></defs>
+    <rect x="14" y="28" width="16" height="6" rx="3" fill="#666"/><rect x="42" y="28" width="16" height="6" rx="3" fill="#666"/>
+    <rect x="15" y="12" width="5" height="20" rx="2" fill="#555"/><rect x="52" y="12" width="5" height="20" rx="2" fill="#555"/>
+    <g class="dp">${h(36,18)}${ln(36,26,36,46,W,5)}${ln(36,32,20,30,W,3)}${ln(36,32,52,30,W,3)}
+    <circle cx="19" cy="30" r="4" fill="${S}"/><circle cx="53" cy="30" r="4" fill="${S}"/>
+    ${ln(36,46,28,58,W,4)}${ln(36,46,44,58,W,4)}${ln(28,58,26,46,W,3)}${ln(44,58,46,46,W,3)}</g></svg>`,
+
+  ropePushdown: `<svg viewBox="0 0 72 72"><defs><style>.pdl{animation:pushdownL 1.3s ease-in-out infinite;transform-origin:28px 38px}.pdr{animation:pushdown 1.3s ease-in-out infinite;transform-origin:44px 38px}</style></defs>
+    ${floor()}<rect x="28" y="4" width="16" height="18" rx="3" fill="#333"/>
+    <line x1="36" y1="22" x2="36" y2="32" stroke="#888" stroke-width="2"/>
+    <circle cx="36" cy="32" r="4" fill="#666"/>
+    <line x1="36" y1="32" x2="28" y2="32" stroke="#888" stroke-width="2"/>
+    <line x1="36" y1="32" x2="44" y2="32" stroke="#888" stroke-width="2"/>
+    ${h(36,14,8)}${ln(36,20,36,42,W,5)}${ln(36,28,28,32,W,3)}${ln(36,28,44,32,W,3)}
+    <g class="pdl">${ln(28,38,24,54,W,3)}</g>
+    <g class="pdr">${ln(44,38,48,54,W,3)}</g>
+    ${ln(36,42,28,58,W,4)}${ln(36,42,44,58,W,4)}</svg>`,
+
+  overheadTri: `<svg viewBox="0 0 72 72"><defs><style>.ot{animation:overhead 1.5s ease-in-out infinite;transform-origin:36px 28px}</style></defs>
+    ${floor()}<g class="ot">${bar(36,38,28)}${ln(26,28,22,38,W,3)}${ln(46,28,50,38,W,3)}</g>
+    ${h(36,16)}${ln(36,24,36,46,W,5)}${ln(36,30,26,24,W,3)}${ln(36,30,46,24,W,3)}
+    ${ln(36,46,28,62,W,4)}${ln(36,46,44,62,W,4)}</svg>`,
+
+  pullup: `<svg viewBox="0 0 72 72"><defs><style>.pu{animation:pullup 1.6s ease-in-out infinite;transform-origin:36px 20px}</style></defs>
+    <rect x="12" y="12" width="48" height="8" rx="4" fill="#888"/>
+    <rect x="10" y="4" width="5" height="18" rx="2" fill="#555"/><rect x="57" y="4" width="5" height="18" rx="2" fill="#555"/>
+    <g class="pu">${h(36,28)}${ln(36,36,36,54,W,5)}${ln(36,36,20,18,W,3)}${ln(36,36,52,18,W,3)}
+    <circle cx="18" cy="17" r="4" fill="${S}"/><circle cx="54" cy="17" r="4" fill="${S}"/>
+    ${ln(36,54,28,64,W,4)}${ln(36,54,44,64,W,4)}</g></svg>`,
+
+  bbRow: `<svg viewBox="0 0 72 72"><defs><style>.rw{animation:row 1.4s ease-in-out infinite;transform-origin:36px 38px}</style></defs>
+    ${floor()}<g class="rw">${bar(30,44,38)}${ln(26,38,18,44,W,3)}${ln(26,38,22,48,W,3)}</g>
+    ${h(24,24,8)}${ln(28,30,44,40,W,5)}${ln(44,40,36,58,W,4)}${ln(44,40,52,58,W,4)}
+    ${ln(36,58,32,68,W,4)}${ln(52,58,56,68,W,4)}</svg>`,
+
+  seatedRow: `<svg viewBox="0 0 72 72"><defs><style>.sr{animation:facepull 1.4s ease-in-out infinite;transform-origin:36px 32px}</style></defs>
+    <rect x="50" y="24" width="14" height="24" rx="3" fill="#333"/>
+    <line x1="50" y1="36" x2="38" y2="36" stroke="#888" stroke-width="2"/>
+    ${h(26,18,8)}${ln(28,25,38,36,W,4)}${ln(38,36,40,50,W,4)}${ln(38,36,44,48,W,4)}
+    <g class="sr">${ln(28,28,40,34,W,3)}${ln(28,32,40,38,W,3)}</g>
+    ${ln(40,50,36,65,W,4)}${ln(40,50,48,64,W,4)}</svg>`,
+
+  facePull: `<svg viewBox="0 0 72 72"><defs><style>.fp{animation:facepull 1.4s ease-in-out infinite;transform-origin:30px 28px}</style></defs>
+    ${floor()}<rect x="54" y="16" width="14" height="24" rx="3" fill="#333"/>
+    <line x1="54" y1="28" x2="44" y2="28" stroke="#888" stroke-width="2"/>
+    ${h(24,18,8)}${ln(28,26,28,46,W,5)}${ln(28,46,20,60,W,4)}${ln(28,46,36,60,W,4)}
+    <g class="fp">${ln(28,28,42,28,W,3)}${ln(28,32,42,32,W,3)}</g></svg>`,
+
+  bbCurl: `<svg viewBox="0 0 72 72"><defs><style>.cl{animation:curl 1.3s ease-in-out infinite;transform-origin:32px 38px}</style></defs>
+    ${floor()}<g class="cl">${bar(32,52,36)}${ln(24,38,20,52,W,3)}${ln(40,38,40,52,W,3)}</g>
+    ${h(36,16)}${ln(36,24,36,46,W,5)}${ln(36,32,26,36,W,3)}${ln(36,32,46,36,W,3)}
+    ${ln(36,46,28,62,W,4)}${ln(36,46,44,62,W,4)}</svg>`,
+
+  inclineCurl: `<svg viewBox="0 0 72 72"><defs><style>.ic{animation:inclinecurl 1.5s ease-in-out infinite;transform-origin:44px 38px}</style></defs>
+    <rect x="12" y="52" width="48" height="7" rx="3" fill="#333" transform="rotate(-22 36 56)"/>
+    <rect x="10" y="58" width="5" height="14" rx="2" fill="#2a2a2a"/><rect x="62" y="40" width="5" height="32" rx="2" fill="#2a2a2a"/>
+    ${h(30,28,8)}${ln(32,35,48,46,W,4)}${ln(32,35,24,32,W,3)}
+    <g class="ic">${ln(44,38,50,52,W,3)}<circle cx="51" cy="54" r="5" fill="#777"/></g></svg>`,
+
+  squat: `<svg viewBox="0 0 72 72"><defs><style>.sq{animation:squat 1.7s ease-in-out infinite;transform-origin:36px 32px}</style></defs>
+    ${floor()}<rect x="18" y="16" width="5" height="28" rx="2" fill="#555"/><rect x="49" y="16" width="5" height="28" rx="2" fill="#555"/>
+    <g class="sq">${bar(36,28,42)}${h(36,18,8)}${ln(36,25,36,44,W,5)}${ln(36,36,26,26,W,3)}${ln(36,36,46,26,W,3)}
+    ${ln(36,44,26,58,W,4)}${ln(36,44,46,58,W,4)}${ln(26,58,22,68,W,4)}${ln(46,58,50,68,W,4)}</g></svg>`,
+
+  rdl: `<svg viewBox="0 0 72 72"><defs><style>.rl{animation:rdl 1.8s ease-in-out infinite;transform-origin:40px 36px}</style></defs>
+    ${floor()}<g class="rl">${h(28,22,8)}${ln(32,28,48,36,W,4)}${ln(32,28,24,26,W,3)}${ln(32,28,26,34,W,3)}${bar(28,32,40)}</g>
+    ${ln(48,36,40,56,W,4)}${ln(48,36,56,52,W,4)}${ln(40,56,36,68,W,4)}${ln(56,52,60,68,W,4)}</svg>`,
+
+  lunge: `<svg viewBox="0 0 72 72"><defs><style>.lg{animation:lunge 1.6s ease-in-out infinite;transform-origin:36px 28px}</style></defs>
+    ${floor()}<g class="lg">${h(36,14,8)}${ln(36,22,36,42,W,5)}${ln(36,28,28,34,W,3)}${ln(36,28,44,34,W,3)}
+    ${ln(36,42,22,56,W,4)}${ln(22,56,18,68,W,4)}${ln(36,42,50,50,W,4)}${ln(50,50,58,68,W,4)}</g></svg>`,
+
+  legCurl: `<svg viewBox="0 0 72 72"><defs><style>.lc{animation:legcurl 1.5s ease-in-out infinite;transform-origin:44px 36px}</style></defs>
+    <rect x="12" y="32" width="50" height="8" rx="3" fill="#333"/>
+    <rect x="14" y="40" width="6" height="18" rx="2" fill="#2a2a2a"/><rect x="54" y="40" width="6" height="18" rx="2" fill="#2a2a2a"/>
+    <rect x="52" y="44" width="10" height="6" rx="2" fill="#555"/>
+    ${h(20,22,8)}${ln(24,28,56,36,W,4)}${ln(24,28,18,26,W,3)}${ln(24,28,20,22,W,3)}
+    ${ln(56,36,62,52,W,4)}<g class="lc">${ln(44,36,52,48,W,4)}${ln(52,48,60,50,W,4)}</g></svg>`,
+
+  calfRaise: `<svg viewBox="0 0 72 72"><defs><style>.cf{animation:calf 1.2s ease-in-out infinite;transform-origin:36px 48px}</style></defs>
+    ${floor()}<rect x="24" y="62" width="24" height="6" rx="2" fill="#333"/>
+    <g class="cf">${bar(36,22,42)}${h(36,12,8)}${ln(36,20,36,42,W,5)}${ln(36,24,26,20,W,3)}${ln(36,24,46,20,W,3)}
+    ${ln(36,42,28,56,W,4)}${ln(36,42,44,56,W,4)}${ln(28,56,26,68,W,4)}${ln(44,56,46,68,W,4)}</g></svg>`,
+
+  shoulderPress: `<svg viewBox="0 0 72 72"><defs><style>.sp{animation:shoulderPress 1.5s ease-in-out infinite;transform-origin:36px 32px}</style></defs>
+    ${floor()}<rect x="22" y="52" width="28" height="8" rx="3" fill="#333"/><rect x="30" y="60" width="6" height="12" rx="2" fill="#2a2a2a"/>
+    ${h(36,16,8)}${ln(36,24,36,48,W,5)}
+    <g class="sp">${bar(36,30,38)}${ln(36,32,20,30,W,3)}${ln(36,32,52,30,W,3)}</g></svg>`,
+
+  lateralRaise: `<svg viewBox="0 0 72 72"><defs><style>.ll{animation:lateralRaise 1.5s ease-in-out infinite;transform-origin:26px 32px}.lr{animation:lateralRaiseR 1.5s ease-in-out infinite;transform-origin:46px 32px}</style></defs>
+    ${floor()}<g class="ll">${ln(26,32,12,40,W,3)}<circle cx="10" cy="41" r="5" fill="#666"/></g>
+    <g class="lr">${ln(46,32,60,40,W,3)}<circle cx="62" cy="41" r="5" fill="#666"/></g>
+    ${h(36,14,8)}${ln(36,22,36,46,W,5)}${ln(36,46,28,62,W,4)}${ln(36,46,44,62,W,4)}</svg>`,
+
+  rearDelt: `<svg viewBox="0 0 72 72"><defs><style>.rdl2{animation:fly 1.5s ease-in-out infinite;transform-origin:26px 26px}.rdr{animation:flyR 1.5s ease-in-out infinite;transform-origin:46px 26px}</style></defs>
+    ${floor()}<g class="rdl2">${ln(26,26,10,18,W,3)}<circle cx="8" cy="17" r="5" fill="#666"/></g>
+    <g class="rdr">${ln(46,26,62,18,W,3)}<circle cx="64" cy="17" r="5" fill="#666"/></g>
+    ${h(22,14,7)}${ln(26,20,44,30,W,4)}${ln(44,30,38,52,W,4)}${ln(44,30,52,50,W,4)}</svg>`,
+
+  ezCurl: `<svg viewBox="0 0 72 72"><defs><style>.ez{animation:curl 1.3s ease-in-out infinite;transform-origin:32px 38px}</style></defs>
+    ${floor()}<g class="ez"><line x1="14" y1="52" x2="54" y2="52" stroke="${B}" stroke-width="4" stroke-linecap="round"/>
+    <rect x="8" y="47" width="6" height="10" rx="1" fill="#555"/><rect x="54" y="47" width="6" height="10" rx="1" fill="#555"/>
+    ${ln(24,38,20,52,W,3)}${ln(40,38,40,52,W,3)}</g>
+    ${h(36,16)}${ln(36,24,36,46,W,5)}${ln(36,46,28,62,W,4)}${ln(36,46,44,62,W,4)}</svg>`,
+
+  skull: `<svg viewBox="0 0 72 72"><defs><style>.sk{animation:skullcrush 1.5s ease-in-out infinite;transform-origin:36px 34px}</style></defs>
+    <rect x="12" y="50" width="48" height="8" rx="3" fill="#333"/><rect x="14" y="58" width="5" height="14" rx="2" fill="#2a2a2a"/><rect x="53" y="58" width="5" height="14" rx="2" fill="#2a2a2a"/>
+    ${h(36,32,8)}${ln(36,38,36,52,W,4)}${ln(36,52,28,62,W,3)}${ln(36,52,44,62,W,3)}
+    ${ln(28,38,18,34,W,3)}${ln(44,38,54,34,W,3)}
+    <g class="sk">${bar(36,42,32)}${ln(28,34,20,42,W,3)}${ln(44,34,52,42,W,3)}</g></svg>`,
+
+  cgBench: `<svg viewBox="0 0 72 72"><defs><style>.cg{animation:benchPress 1.4s ease-in-out infinite;transform-origin:36px 46px}</style></defs>
+    <rect x="14" y="50" width="44" height="7" rx="3" fill="#333"/><rect x="16" y="57" width="5" height="12" rx="2" fill="#2a2a2a"/><rect x="51" y="57" width="5" height="12" rx="2" fill="#2a2a2a"/>
+    <g class="cg"><line x1="22" y1="28" x2="50" y2="28" stroke="${B}" stroke-width="4" stroke-linecap="round"/>
+    <rect x="16" y="23" width="6" height="10" rx="1" fill="#555"/><rect x="50" y="23" width="6" height="10" rx="1" fill="#555"/>
+    ${h(36,38)}${ln(36,44,36,58,W,5)}${ln(36,44,26,28,W,3)}${ln(36,44,46,28,W,3)}
+    ${ln(36,58,28,68,W,4)}${ln(36,58,44,68,W,4)}</g></svg>`,
+
+  machineChest: `<svg viewBox="0 0 72 72"><defs><style>.mc{animation:benchPress 1.4s ease-in-out infinite;transform-origin:36px 32px}</style></defs>
+    <rect x="2" y="18" width="68" height="46" rx="3" fill="none" stroke="#333" stroke-width="3"/>
+    <rect x="2" y="18" width="8" height="46" rx="2" fill="#2a2a2a"/><rect x="62" y="18" width="8" height="46" rx="2" fill="#2a2a2a"/>
+    ${h(36,22,8)}${ln(36,30,36,50,W,4)}${ln(36,50,28,62,W,4)}${ln(36,50,44,62,W,4)}
+    <g class="mc">${ln(36,32,16,32,W,3)}<circle cx="14" cy="32" r="5" fill="#555"/>
+    ${ln(36,32,56,32,W,3)}<circle cx="58" cy="32" r="5" fill="#555"/></g></svg>`,
+
+  latPulldown: `<svg viewBox="0 0 72 72"><defs><style>.lp{animation:pullup 1.5s ease-in-out infinite;transform-origin:36px 20px}</style></defs>
+    <rect x="18" y="4" width="36" height="12" rx="3" fill="#333"/>
+    <line x1="10" y1="16" x2="62" y2="16" stroke="#888" stroke-width="5" stroke-linecap="round"/>
+    <rect x="6" y="12" width="8" height="8" rx="2" fill="#555"/><rect x="58" y="12" width="8" height="8" rx="2" fill="#555"/>
+    <line x1="36" y1="8" x2="36" y2="16" stroke="#777" stroke-width="2"/>
+    <rect x="22" y="50" width="28" height="8" rx="3" fill="#333"/>
+    ${h(36,28,8)}${ln(36,35,36,50,W,5)}
+    <g class="lp">${ln(36,35,16,20,W,3)}<circle cx="14" cy="18" r="4" fill="${S}"/>
+    ${ln(36,35,56,20,W,3)}<circle cx="58" cy="18" r="4" fill="${S}"/></g>
+    ${ln(36,50,28,64,W,4)}${ln(36,50,44,64,W,4)}</svg>`,
+
+  cableLateral: `<svg viewBox="0 0 72 72"><defs><style>.clat{animation:lateralRaiseR 1.5s ease-in-out infinite;transform-origin:46px 32px}</style></defs>
+    ${floor()}<rect x="4" y="36" width="10" height="34" rx="3" fill="#333"/>
+    <line x1="14" y1="40" x2="28" y2="36" stroke="#888" stroke-width="2"/>
+    <g class="clat">${ln(46,32,60,40,W,3)}<circle cx="62" cy="41" r="5" fill="#666"/></g>
+    ${h(36,14,8)}${ln(36,22,36,46,W,5)}${ln(36,32,28,38,W,3)}
+    ${ln(36,46,28,62,W,4)}${ln(36,46,44,62,W,4)}</svg>`,
+
+  cableCurl: `<svg viewBox="0 0 72 72"><defs><style>.cc{animation:curl 1.3s ease-in-out infinite;transform-origin:34px 38px}</style></defs>
+    ${floor()}<rect x="56" y="48" width="12" height="22" rx="3" fill="#333"/>
+    <line x1="56" y1="58" x2="44" y2="52" stroke="#888" stroke-width="2"/>
+    ${h(36,16)}${ln(36,24,36,46,W,5)}${ln(36,32,46,36,W,3)}
+    <g class="cc">${ln(34,38,42,52,W,3)}<circle cx="43" cy="54" r="4" fill="${S}"/></g>
+    ${ln(36,46,28,62,W,4)}${ln(36,46,44,62,W,4)}</svg>`,
+};
+
+// ─── EXERCISE DATA ────────────────────────────────────────────────────────────
+const DAYS = [
+  { label:'CHEST + TRICEPS', tag:'HYPERTROPHY', color:'var(--red)', tagBg:'rgba(255,59,59,.1)',
+    tip:'2–3 sec lowering on every press. Explode on the way up. Control = more muscle.',
+    ex:[
+      {n:'Barbell Bench Press',       s:'4',r:'4–6',   rest:'2 min',vid:'male-barbell-flat-bench-press-front.mp4',           th:'bench',      tip:'Retract scapula, arch slightly, feet flat. Straight bar path. Don\'t bounce.'},
+      {n:'Incline Dumbbell Press',    s:'3',r:'8–10',  rest:'90s',  vid:'male-dumbbell-incline-bench-press-front.mp4',       th:'inclinePress',tip:'30–45° incline. Elbows at 45°. Feel upper chest stretch at bottom.'},
+      {n:'Cable Chest Fly',           s:'3',r:'12–15', rest:'60s',  vid:'male-cable-cable-fly-front.mp4',                    th:'cableFly',   tip:'Full stretch at bottom, hard squeeze at top. Feel chest not arms.'},
+      {n:'Chest Dips',                s:'3',r:'8–15',  rest:'90s',  vid:'male-bodyweight-dip-front.mp4',                     th:'dip',        tip:'Lean forward to bias chest. Go deep. Add weight when you hit 15 reps.'},
+      {n:'Triceps Rope Pushdown',     s:'3',r:'10–12', rest:'60s',  vid:'male-cable-tricep-pushdown-rope-front.mp4',         th:'ropePushdown',tip:'Elbows locked to sides. Flare rope apart at bottom for full squeeze.'},
+      {n:'Overhead DB Tricep Ext.',   s:'2',r:'12–15', rest:'60s',  vid:'male-dumbbell-tricep-overhead-extension-front.mp4', th:'overheadTri',tip:'Keep elbows forward, not flaring. Lower slowly behind head.'},
+    ]},
+  { label:'BACK + BICEPS', tag:'HYPERTROPHY', color:'var(--blue)', tagBg:'rgba(59,170,255,.1)',
+    tip:'Think "elbow to hip" — not "hand to shoulder." Lats first, biceps are just the hooks.',
+    ex:[
+      {n:'Pull-Ups',               s:'4',r:'6–10',  rest:'2 min',vid:'male-bodyweight-pull-up-front.mp4',              th:'pullup',      tip:'Dead hang start. Depress scapula first, then pull. Add weight when you hit 10 reps.'},
+      {n:'Barbell Row',            s:'4',r:'6–8',   rest:'2 min',vid:'male-barbell-bent-over-row-front.mp4',           th:'bbRow',       tip:'Hip hinge ~45°, chest up. Pull to navel. Squeeze shoulder blades at top.'},
+      {n:'Seated Cable Row',       s:'3',r:'10–12', rest:'90s',  vid:'male-cable-seated-cable-row-front.mp4',          th:'seatedRow',   tip:'Full stretch forward. Drive elbows back hard. 1-sec pause at peak.'},
+      {n:'Face Pull',              s:'3',r:'15',    rest:'60s',  vid:'male-cable-face-pull-front.mp4',                  th:'facePull',    tip:'Cable at head height. Pull to face, rotate thumbs back at end.'},
+      {n:'Barbell Curl',           s:'3',r:'8–10',  rest:'90s',  vid:'male-barbell-barbell-curl-front.mp4',            th:'bbCurl',      tip:'No swinging. Squeeze hard at top. Slow 3-sec lowering.'},
+      {n:'Incline Dumbbell Curl',  s:'2',r:'12',    rest:'60s',  vid:'male-dumbbell-incline-dumbbell-curl-front.mp4',  th:'inclineCurl', tip:'Arms hang behind body on incline bench. Supinate wrist as you curl.'},
+    ]},
+  { label:'LEGS', tag:'STRENGTH + SIZE', color:'var(--green)', tagBg:'rgba(59,255,138,.1)',
+    tip:'Don\'t skip legs — they release the most testosterone & GH. This drives full-body gains.',
+    ex:[
+      {n:'Barbell Squat',        s:'4',r:'5–6',     rest:'3 min',vid:'male-barbell-back-squat-front.mp4',          th:'squat',   tip:'Break parallel. Chest up, knees track over toes. Hard brace every rep.'},
+      {n:'Romanian Deadlift',    s:'3',r:'8',        rest:'2 min',vid:'male-barbell-romanian-deadlift-front.mp4',   th:'rdl',     tip:'Hip hinge, soft knee. Feel hamstring stretch at bottom.'},
+      {n:'Walking Lunges',       s:'3',r:'20 steps', rest:'90s',  vid:'male-dumbbell-dumbbell-lunge-front.mp4',    th:'lunge',   tip:'Long stride for glute bias. Torso upright. Back knee nearly touches floor.'},
+      {n:'Lying Leg Curl',       s:'3',r:'12',       rest:'60s',  vid:'male-machine-lying-leg-curl-front.mp4',     th:'legCurl', tip:'Pause 1 sec at top. Slow 3-sec lowering. Don\'t let hips rise off pad.'},
+      {n:'Standing Calf Raise',  s:'4',r:'12–15',    rest:'60s',  vid:'male-machine-calf-raise-front.mp4',         th:'calfRaise',tip:'Full range — heel as low as possible, fully up on toes. No bouncing.'},
+    ]},
+  { label:'SHOULDERS + ARMS', tag:'DETAIL DAY', color:'var(--purple)', tagBg:'rgba(201,123,255,.1)',
+    tip:'Lateral raises build the shoulder-width illusion. Light weight — feel every rep in the mid-delt.',
+    ex:[
+      {n:'Seated DB Shoulder Press', s:'4',r:'6–8',  rest:'90s', vid:'male-dumbbell-seated-dumbbell-shoulder-press-front.mp4',th:'shoulderPress',tip:'Don\'t lock out at top. Slight forward lean. Lower to chin level.'},
+      {n:'Dumbbell Lateral Raise',   s:'4',r:'12–15',rest:'60s', vid:'male-dumbbell-lateral-raise-front.mp4',              th:'lateralRaise', tip:'Lead pinky up. Stop at shoulder height. 3-sec slow lowering.'},
+      {n:'Rear Delt Fly',            s:'3',r:'15',   rest:'60s', vid:'male-dumbbell-rear-delt-fly-front.mp4',              th:'rearDelt',     tip:'Hinge forward 90°. Light weight. Arms wide, squeeze rear delts at top.'},
+      {n:'EZ-Bar Curl',              s:'3',r:'10',   rest:'75s', vid:'male-ez-barbell-ez-bar-curl-front.mp4',              th:'ezCurl',       tip:'Wrist-friendly angle. Full extension at bottom, hard squeeze at top.'},
+      {n:'Skull Crushers',           s:'3',r:'10',   rest:'75s', vid:'male-ez-barbell-skull-crusher-front.mp4',           th:'skull',        tip:'Upper arms vertical throughout. Lower to forehead slowly. Explode up.'},
+    ]},
+  { label:'UPPER BODY STRENGTH', tag:'HEAVY DAY', color:'var(--orange)', tagBg:'rgba(255,140,59,.1)',
+    tip:'PR day. Log every set. Beat last week by 1 rep or 2.5 kg. Progressive overload = muscle growth.',
+    ex:[
+      {n:'Incline Barbell Press',    s:'4',r:'4–6',rest:'3 min',vid:'male-barbell-incline-barbell-bench-press-front.mp4',    th:'inclinePress', tip:'Set safety pins. Go heavy. Upper chest strength indicator. Beat it weekly.'},
+      {n:'Weighted Pull-Ups',        s:'4',r:'5–8',rest:'3 min',vid:'male-bodyweight-pull-up-front.mp4',                     th:'pullup',       tip:'Use a weight belt + plates. Track total load each week.'},
+      {n:'Seated DB Shoulder Press', s:'3',r:'8',  rest:'2 min',vid:'male-dumbbell-seated-dumbbell-shoulder-press-front.mp4',th:'shoulderPress',tip:'Heavier than Thursday. Log the weight. Beat it next Friday.'},
+      {n:'Barbell Curl',             s:'3',r:'6–8',rest:'90s',  vid:'male-barbell-barbell-curl-front.mp4',                   th:'bbCurl',       tip:'Heavier than Tuesday. Strict form — no swing. Bicep strength day.'},
+      {n:'Close-Grip Bench Press',   s:'3',r:'6–8',rest:'2 min',vid:'male-barbell-close-grip-bench-press-front.mp4',         th:'cgBench',      tip:'Grip shoulder-width. Elbows tucked. Best compound tricep overloader.'},
+    ]},
+  { label:'UPPER BODY PUMP', tag:'PUMP & DEFINITION', color:'var(--pink)', tagBg:'rgba(255,59,170,.1)',
+    tip:'30–45 sec rest ONLY. Chase the pump. This creates the ripped summer look.',
+    ex:[
+      {n:'Machine Chest Press',   s:'3',r:'15',    rest:'40s',vid:'male-machine-chest-press-machine-front.mp4',  th:'machineChest',  tip:'Constant tension — don\'t lock out. Squeeze chest hard at peak.'},
+      {n:'Lat Pulldown (Wide)',    s:'3',r:'15',    rest:'40s',vid:'male-cable-lat-pulldown-front.mp4',           th:'latPulldown',   tip:'Lean back slightly. Drive elbows down to hips. Full stretch at top.'},
+      {n:'Cable Lateral Raise',   s:'3',r:'20',    rest:'30s',vid:'male-cable-cable-lateral-raise-front.mp4',    th:'cableLateral',  tip:'Ultra light. 3-sec reps. Cable = constant tension. Burn should be intense.'},
+      {n:'Cable Biceps Curl',     s:'3',r:'15–20', rest:'30s',vid:'male-cable-cable-curl-front.mp4',             th:'cableCurl',     tip:'Full stretch at bottom every rep. Squeeze bicep peak at top.'},
+      {n:'Rope Triceps Pushdown', s:'3',r:'15–20', rest:'30s',vid:'male-cable-tricep-pushdown-rope-front.mp4',   th:'ropePushdown',  tip:'Flare rope ends apart at bottom. Tricep is 2/3 of your arm.'},
+      {n:'Face Pull (Finisher)',   s:'2',r:'20',    rest:'30s',vid:'male-cable-face-pull-front.mp4',             th:'facePull',      tip:'End every Saturday here. Protects shoulder health. Never skip.'},
+    ]},
+];
+
+const DAY_COLORS = ['var(--red)','var(--blue)','var(--green)','var(--purple)','var(--orange)','var(--pink)','#333','var(--accent)'];
+
+function buildPanels() {
+  let html = '';
+  DAYS.forEach((d, di) => {
+    let exHTML = '';
+    d.ex.forEach((e, ei) => {
+      exHTML += `
+      <div class="ex-card" onclick="toggleEx(this,'${e.vid}')">
+        <div class="ex-top">
+          <div class="thumb-wrap" id="thumb-${di}-${ei}">${THUMBS[e.th]||THUMBS.bench}</div>
+          <div>
+            <div class="ex-name-txt">${e.n}</div>
+          </div>
+          <div class="ex-right">
+            <div class="badge main">${e.s} × ${e.r}</div>
+            <div class="badge">Rest ${e.rest}</div>
+          </div>
+          <div class="chevron"></div>
+        </div>
+        <div class="ex-body">
+          <div class="vid-wrap" id="vid-${di}-${ei}">
+            <div style="display:flex;align-items:center;justify-content:center;width:100%;min-height:200px;flex-direction:column;gap:10px">
+              <div style="width:32px;height:32px;border:3px solid #222;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite"></div>
+              <span style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;color:#444">LOADING VIDEO...</span>
+            </div>
+          </div>
+          <div class="vid-src">VIDEO · MUSCLEWIKI.COM</div>
+          <div class="stats-row">
+            <div class="stat-box"><div class="stat-label">Sets</div><div class="stat-val" style="color:${d.color}">${e.s}</div></div>
+            <div class="stat-box"><div class="stat-label">Reps</div><div class="stat-val" style="color:var(--accent)">${e.r}</div></div>
+            <div class="stat-box"><div class="stat-label">Rest</div><div class="stat-val">${e.rest}</div></div>
+          </div>
+          <div class="form-tip"><b>Form:</b> ${e.tip}</div>
+        </div>
+      </div>`;
+    });
+    html += `<div class="panel${di===0?' active':''}" id="day-${di}">
+      <div class="day-hdr">
+        <div class="day-num" style="color:${d.color}">${String(di+1).padStart(2,'0')}</div>
+        <div><div class="day-title">${d.label}</div>
+        <span class="day-tag" style="background:${d.tagBg};color:${d.color}">${d.tag}</span></div>
+      </div>
+      <div class="tip-bar"><strong>Tip:</strong> ${d.tip}</div>
+      <div class="ex-list">${exHTML}</div>
+    </div>`;
+  });
+
+  html += `<div class="panel" id="day-6">
+    <div class="rest-body">
+      <div class="rest-emoji">😴</div><h2>REST &amp; RECOVER</h2>
+      <p>Muscle is built when you rest — not when you train. Sunday is non-negotiable.</p>
+      <div class="rest-cards">
+        <div class="rest-item"><div class="rest-icon">🚶</div><div><h4>Light Walk</h4><p>20–30 min easy. Boosts blood flow and speeds recovery.</p></div></div>
+        <div class="rest-item"><div class="rest-icon">🧘</div><div><h4>Stretch &amp; Foam Roll</h4><p>Focus on hips, hamstrings, chest and lats.</p></div></div>
+        <div class="rest-item"><div class="rest-icon">💤</div><div><h4>8 Hours Sleep</h4><p>GH peaks during deep sleep. Sleep = gains. Period.</p></div></div>
+        <div class="rest-item"><div class="rest-icon">🥩</div><div><h4>Hit Your Protein</h4><p>2g per kg bodyweight — even on rest days, always.</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="day-7">
+    <div style="padding:0 0 80px">
+
+      <div class="meal-panel-hdr">
+        <div class="meal-panel-title">MEAL PLAN</div>
+        <div class="meal-panel-sub">PEAK WEEK · TRAINING DAYS &amp; REST DAY</div>
+      </div>
+
+      <!-- TIMING CHIPS -->
+      <div class="timing-row">
+        <div class="timing-chip"><div class="ttime">08:00</div><div class="tlabel">WAKE</div></div>
+        <div class="timing-chip"><div class="ttime">10:00</div><div class="tlabel">GYM</div></div>
+        <div class="timing-chip"><div class="ttime">11:15</div><div class="tlabel">POST-WO</div></div>
+        <div class="timing-chip"><div class="ttime">13:30</div><div class="tlabel">LUNCH</div></div>
+      </div>
+
+      <!-- MEALS -->
+      <div class="meal-section-title">🌅 MORNING</div>
+
+      <div class="meal-card" onclick="toggleMeal(this)">
+        <div class="meal-top">
+          <div class="meal-time-badge"><div class="mtime">08:00</div><div class="mampm">AM</div></div>
+          <div class="meal-icon-big">☕</div>
+          <div><div class="meal-name">Wake Up</div><div class="meal-kcal">Hydration · Coffee</div></div>
+          <div class="chevron"></div>
+        </div>
+        <div class="meal-body">
+          <div class="meal-items">
+            <div class="meal-item"><div class="meal-item-icon">💧</div><div class="meal-item-name">Water</div><div class="meal-item-qty">400–500 ml</div></div>
+            <div class="meal-item"><div class="meal-item-icon">☕</div><div class="meal-item-name">Coffee (black or small milk)</div><div class="meal-item-qty">1 cup</div></div>
+          </div>
+          <div class="meal-note">Hydrate immediately on waking. Coffee optional — helps with focus and pre-workout energy.</div>
+        </div>
+      </div>
+
+      <div class="meal-card" onclick="toggleMeal(this)">
+        <div class="meal-top">
+          <div class="meal-time-badge"><div class="mtime">08:15</div><div class="mampm">AM</div></div>
+          <div class="meal-icon-big">🥣</div>
+          <div><div class="meal-name">Pre-Training Breakfast</div><div class="meal-kcal">≈ 75C · 40P · 8F</div></div>
+          <div class="chevron"></div>
+        </div>
+        <div class="meal-body">
+          <div class="meal-items">
+            <div class="meal-item"><div class="meal-item-icon">🌾</div><div class="meal-item-name">Oats</div><div class="meal-item-qty">80 g</div></div>
+            <div class="meal-item"><div class="meal-item-icon">🥤</div><div class="meal-item-name">Whey Protein</div><div class="meal-item-qty">40 g</div></div>
+            <div class="meal-item"><div class="meal-item-icon">🍌</div><div class="meal-item-name">Banana (medium)</div><div class="meal-item-qty">1 piece</div></div>
+          </div>
+          <div class="meal-macros">
+            <div class="macro-box"><div class="macro-label">Carbs</div><div class="macro-val" style="color:var(--blue)">75g</div></div>
+            <div class="macro-box"><div class="macro-label">Protein</div><div class="macro-val" style="color:var(--red)">40g</div></div>
+            <div class="macro-box"><div class="macro-label">Fats</div><div class="macro-val" style="color:var(--orange)">8g</div></div>
+          </div>
+          <div class="meal-note">Stable energy + muscle pump. Eat 1h45 before training. Don't skip this — it's your fuel.</div>
+        </div>
+      </div>
+
+      <div class="meal-section-title">🏋️ TRAINING WINDOW</div>
+
+      <div class="meal-card" onclick="toggleMeal(this)">
+        <div class="meal-top">
+          <div class="meal-time-badge"><div class="mtime">10:00</div><div class="mampm">AM</div></div>
+          <div class="meal-icon-big">💪</div>
+          <div><div class="meal-name">Training</div><div class="meal-kcal">10:00 – 11:15</div></div>
+          <div class="chevron"></div>
+        </div>
+        <div class="meal-body">
+          <div class="meal-items">
+            <div class="meal-item"><div class="meal-item-icon">🧂</div><div class="meal-item-name">Normal salt intake</div><div class="meal-item-qty">Don't cut</div></div>
+            <div class="meal-item"><div class="meal-item-icon">💧</div><div class="meal-item-name">Water as needed</div><div class="meal-item-qty">Sip freely</div></div>
+          </div>
+          <div class="meal-note">Keep salt and water normal throughout. Cutting either will hurt performance and look.</div>
+        </div>
+      </div>
+
+      <div class="meal-card" onclick="toggleMeal(this)">
+        <div class="meal-top">
+          <div class="meal-time-badge"><div class="mtime">11:15</div><div class="mampm">AM</div></div>
+          <div class="meal-icon-big">🥤</div>
+          <div><div class="meal-name">Post-Workout Shake</div><div class="meal-kcal">Protein + Creatine</div></div>
+          <div class="chevron"></div>
+        </div>
+        <div class="meal-body">
+          <div class="meal-items">
+            <div class="meal-item"><div class="meal-item-icon">🥤</div><div class="meal-item-name">Whey Protein</div><div class="meal-item-qty">40 g</div></div>
+            <div class="meal-item"><div class="meal-item-icon">⚡</div><div class="meal-item-name">Creatine</div><div class="meal-item-qty">5 g</div></div>
+          </div>
+          <div class="meal-note" style="border-color:rgba(212,255,0,.5);color:var(--accent)">⚡ Keep this timing EVERY day — including rest day. Creatine works by daily saturation, not timing.</div>
+        </div>
+      </div>
+
+      <div class="meal-section-title">🍽️ AFTERNOON & EVENING</div>
+
+      <div class="meal-card" onclick="toggleMeal(this)">
+        <div class="meal-top">
+          <div class="meal-time-badge"><div class="mtime">13:30</div><div class="mampm">PM</div></div>
+          <div class="meal-icon-big">🍗</div>
+          <div><div class="meal-name">Lunch</div><div class="meal-kcal">≈ 80C · 45P · 15F</div></div>
+          <div class="chevron"></div>
+        </div>
+        <div class="meal-body">
+          <div class="meal-items">
+            <div class="meal-item"><div class="meal-item-icon">🍗</div><div class="meal-item-name">Chicken Breast</div><div class="meal-item-qty">200 g</div></div>
+            <div class="meal-item"><div class="meal-item-icon">🍚</div><div class="meal-item-name">White Rice (cooked)</div><div class="meal-item-qty">300 g</div></div>
+            <div class="meal-item"><div class="meal-item-icon">🫒</div><div class="meal-item-name">Olive Oil</div><div class="meal-item-qty">10 g</div></div>
+            <div class="meal-item"><div class="meal-item-icon">🥦</div><div class="meal-item-name">Zucchini / Spinach</div><div class="meal-item-qty">Free amount</div></div>
+          </div>
+          <div class="meal-macros">
+            <div class="macro-box"><div class="macro-label">Carbs</div><div class="macro-val" style="color:var(--blue)">80g</div></div>
+            <div class="macro-box"><div class="macro-label">Protein</div><div class="macro-val" style="color:var(--red)">45g</div></div>
+            <div class="macro-box"><div class="macro-label">Fats</div><div class="macro-val" style="color:var(--orange)">15g</div></div>
+          </div>
+          <div class="meal-note">Biggest meal of the day. On Fri+Sat add +50 g cooked rice for extra carb load.</div>
+        </div>
+      </div>
+
+      <div class="meal-card" onclick="toggleMeal(this)">
+        <div class="meal-top">
+          <div class="meal-time-badge"><div class="mtime">16:00</div><div class="mampm">PM</div></div>
+          <div class="meal-icon-big">🍯</div>
+          <div><div class="meal-name">Afternoon Snack</div><div class="meal-kcal">≈ 45C · 30P · 0F</div></div>
+          <div class="chevron"></div>
+        </div>
+        <div class="meal-body">
+          <div class="meal-items">
+            <div class="meal-item"><div class="meal-item-icon">🥛</div><div class="meal-item-name">Greek Yogurt</div><div class="meal-item-qty">300 g</div></div>
+            <div class="meal-item"><div class="meal-item-icon">🍯</div><div class="meal-item-name">Honey</div><div class="meal-item-qty">20 g</div></div>
+            <div class="meal-item"><div class="meal-item-icon">🍘</div><div class="meal-item-name">Rice Cakes</div><div class="meal-item-qty">x 2</div></div>
+          </div>
+          <div class="meal-macros">
+            <div class="macro-box"><div class="macro-label">Carbs</div><div class="macro-val" style="color:var(--blue)">45g</div></div>
+            <div class="macro-box"><div class="macro-label">Protein</div><div class="macro-val" style="color:var(--red)">30g</div></div>
+            <div class="macro-box"><div class="macro-label">Fats</div><div class="macro-val" style="color:var(--orange)">0g</div></div>
+          </div>
+          <div class="meal-note">Clean fast-digesting snack. Keeps you full and glycogen topped without adding fat.</div>
+        </div>
+      </div>
+
+      <div class="meal-card" onclick="toggleMeal(this)">
+        <div class="meal-top">
+          <div class="meal-time-badge"><div class="mtime">19:00</div><div class="mampm">PM</div></div>
+          <div class="meal-icon-big">🐟</div>
+          <div><div class="meal-name">Dinner</div><div class="meal-kcal">≈ 25C · 35P · 25F</div></div>
+          <div class="chevron"></div>
+        </div>
+        <div class="meal-body">
+          <div class="meal-items">
+            <div class="meal-item"><div class="meal-item-icon">🐟</div><div class="meal-item-name">Salmon (or lean beef / chicken)</div><div class="meal-item-qty">150 g</div></div>
+            <div class="meal-item"><div class="meal-item-icon">🥔</div><div class="meal-item-name">Potatoes</div><div class="meal-item-qty">300 g</div></div>
+            <div class="meal-item"><div class="meal-item-icon">🥦</div><div class="meal-item-name">Vegetables</div><div class="meal-item-qty">Free amount</div></div>
+          </div>
+          <div class="meal-macros">
+            <div class="macro-box"><div class="macro-label">Carbs</div><div class="macro-val" style="color:var(--blue)">25g</div></div>
+            <div class="macro-box"><div class="macro-label">Protein</div><div class="macro-val" style="color:var(--red)">35g</div></div>
+            <div class="macro-box"><div class="macro-label">Fats</div><div class="macro-val" style="color:var(--orange)">25g</div></div>
+          </div>
+          <div class="meal-note">Salmon is ideal — omega-3s reduce inflammation, support muscle recovery and definition.</div>
+        </div>
+      </div>
+
+      <div class="meal-card" onclick="toggleMeal(this)">
+        <div class="meal-top">
+          <div class="meal-time-badge"><div class="mtime">22:00</div><div class="mampm">PM</div></div>
+          <div class="meal-icon-big">🌙</div>
+          <div><div class="meal-name">Night Snack</div><div class="meal-kcal">Slow protein · Anti-catabolism</div></div>
+          <div class="chevron"></div>
+        </div>
+        <div class="meal-body">
+          <div class="meal-items">
+            <div class="meal-item"><div class="meal-item-icon">🥛</div><div class="meal-item-name">Casein Protein <span style="color:#555">or</span> Whey</div><div class="meal-item-qty">25–30 g</div></div>
+            <div class="meal-item"><div class="meal-item-icon">🥛</div><div class="meal-item-name">Greek Yogurt (alternative)</div><div class="meal-item-qty">200 g</div></div>
+          </div>
+          <div class="meal-note">Casein digests slowly overnight — feeds muscles for 6–8 hrs while you sleep. Greek yogurt works equally well.</div>
+        </div>
+      </div>
+
+      <!-- WEEK PHASES -->
+      <div class="meal-section-title">📆 WEEK STRUCTURE · CARB PHASES</div>
+      <div class="phase-cards">
+        <div class="phase-card green">
+          <div class="phase-header">
+            <div class="phase-dot" style="background:var(--green)"></div>
+            <div class="phase-title" style="color:var(--green)">MON → THU</div>
+            <div class="phase-days">Days 7–4</div>
+          </div>
+          <div class="phase-items">
+            <div class="phase-item">Training: normal heavy — no failure</div>
+            <div class="phase-item">Carbs: <strong style="color:var(--green)">~270 g/day</strong> — stick to plan exactly</div>
+            <div class="phase-item">Focus on consistency, sleep, and hydration</div>
+          </div>
+        </div>
+        <div class="phase-card yellow">
+          <div class="phase-header">
+            <div class="phase-dot" style="background:#ffc83b"></div>
+            <div class="phase-title" style="color:#ffc83b">FRI + SAT</div>
+            <div class="phase-days">Days 3–2</div>
+          </div>
+          <div class="phase-items">
+            <div class="phase-item">Friday: normal full workout</div>
+            <div class="phase-item">Saturday: upper-body pump only (30–40 min)</div>
+            <div class="phase-item">Carbs: <strong style="color:#ffc83b">~300 g/day</strong> — add +50 g rice at lunch</div>
+          </div>
+        </div>
+        <div class="phase-card red">
+          <div class="phase-header">
+            <div class="phase-dot" style="background:var(--red)"></div>
+            <div class="phase-title" style="color:var(--red)">SUNDAY</div>
+            <div class="phase-days">Day 1 · Final Look</div>
+          </div>
+          <div class="phase-items">
+            <div class="phase-item">No gym — full rest</div>
+            <div class="phase-item">Carbs: <strong style="color:var(--red)">~250 g</strong></div>
+            <div class="phase-item">Water: <strong style="color:var(--red)">2.5 L — do NOT cut</strong></div>
+            <div class="phase-item">Creatine: 5 g with first meal</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUNDAY MORNING CHECK -->
+      <div class="meal-section-title">👀 SUNDAY MORNING CHECK</div>
+      <div class="sunday-checks">
+        <div class="check-row">
+          <div class="check-indicator">🔵</div>
+          <div class="check-text"><b>Looking flat?</b> Add 20–30 g fast carbs (banana, rice cakes, honey)</div>
+        </div>
+        <div class="check-row">
+          <div class="check-indicator">💧</div>
+          <div class="check-text"><b>Slightly watery?</b> 10–15 min light walk to tighten up</div>
+        </div>
+        <div class="check-row">
+          <div class="check-indicator">✅</div>
+          <div class="check-text"><b>Looking perfect?</b> Do absolutely nothing — don't touch anything</div>
+        </div>
+      </div>
+
+      <!-- FINAL RULES -->
+      <div class="meal-section-title" style="margin-top:16px">🔥 FINAL RULES — DO NOT BREAK</div>
+      <div class="rules-strip">
+        <div class="rule-box"><div class="rule-emoji">⏰</div><div class="rule-text"><b>Same Wake Time</b>Every day 08:00</div></div>
+        <div class="rule-box"><div class="rule-emoji">🧂</div><div class="rule-text"><b>Same Salt</b>Don't cut sodium</div></div>
+        <div class="rule-box"><div class="rule-emoji">💧</div><div class="rule-text"><b>Same Water</b>2.5 L daily</div></div>
+        <div class="rule-box"><div class="rule-emoji">🧠</div><div class="rule-text"><b>Stay Calm</b>Stress = cortisol = water retention</div></div>
+      </div>
+
+    </div>
+  </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+}
+
+buildPanels();
+
+// Spinner CSS
+const style = document.createElement('style');
+style.textContent = '@keyframes spin{to{transform:rotate(360deg)}}';
+document.head.appendChild(style);
+
+function toggleEx(card, vidFile) {
+  const wasOpen = card.classList.contains('open');
+  card.closest('.ex-list').querySelectorAll('.ex-card').forEach(c => {
+    c.classList.remove('open');
+    // pause any playing video
+    const v = c.querySelector('video');
+    if (v) v.pause();
+  });
+  if (!wasOpen) {
+    card.classList.add('open');
+    // Find the vid-wrap and inject video if not already done
+    const wrap = card.querySelector('.vid-wrap');
+    if (wrap && !wrap.querySelector('video')) {
+      const videoEl = document.createElement('video');
+      videoEl.src = MW + vidFile;
+      videoEl.autoplay = true;
+      videoEl.loop = true;
+      videoEl.muted = true;
+      videoEl.playsInline = true;
+      videoEl.style.cssText = 'width:100%;height:auto;display:block;border-radius:10px;max-height:300px;object-fit:cover;background:#0d0d0d';
+      videoEl.onerror = function() {
+        const search = encodeURIComponent(vidFile.replace(/-/g,' ').replace('.mp4','') + ' exercise');
+        wrap.innerHTML = `<div class="vid-fallback"><div class="fi">🏋️</div><div class="fn">VIDEO NOT AVAILABLE</div><a href="https://www.youtube.com/results?search_query=${search}" target="_blank">▶ Watch on YouTube</a></div>`;
+      };
+      wrap.innerHTML = '';
+      wrap.appendChild(videoEl);
+      videoEl.play().catch(()=>{});
+    } else if (wrap) {
+      const v = wrap.querySelector('video');
+      if (v) v.play().catch(()=>{});
+    }
+  }
+}
+
+function toggleMeal(card) {
+  const wasOpen = card.classList.contains('open');
+  document.querySelectorAll('.meal-card').forEach(c => c.classList.remove('open'));
+  if (!wasOpen) card.classList.add('open');
+}
+
+function switchDay(idx) {
+  document.querySelectorAll('.panel').forEach((p,i) => p.classList.toggle('active', i===idx));
+  document.querySelectorAll('.tab').forEach((t,i) => {
+    t.classList.toggle('active', i===idx);
+    t.style.borderBottomColor = i===idx ? DAY_COLORS[i] : 'transparent';
+    t.style.color = i===idx ? '#fff' : '#444';
+  });
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// Init tab highlight
+document.querySelectorAll('.tab')[0].style.borderBottomColor = DAY_COLORS[0];
+document.querySelectorAll('.tab')[0].style.color = '#fff';
+</script>
+</body>
+</html>
